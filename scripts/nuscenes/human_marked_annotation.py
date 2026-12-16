@@ -71,9 +71,31 @@ for attribute_tkn in first_sample_ann["attribute_tokens"]:
     print("attribute:", nusc.get("attribute", attribute_tkn)["name"])
 print("visibility:", nusc.get("visibility", first_sample_ann["visibility_token"])["level"])
 
+# objects in one keyframe in detail
+keyframe_counts = {}
 
+for ann_token in sample["anns"]:
+    name = nusc.get("sample_annotation", ann_token)["category_name"]
+    if name not in keyframe_counts:
+        keyframe_counts[name] = 0
+    keyframe_counts[name] = keyframe_counts[name] + 1
+print(keyframe_counts)
 
+# objects in the whole scene
+scene_counts = {}
+total_boxes = 0
+unique_instances = set()
 
+for sample_token in scene_sample_token:
+    for ann_token in nusc.get('sample', sample_token)["anns"]:
+        a = nusc.get("sample_annotation", ann_token)
+        total_boxes = total_boxes + 1
+        unique_instances.add(a["instance_token"])
+        if a["category_name"] not in scene_counts:
+            scene_counts[a["category_name"]] = 0
+        scene_counts[a["category_name"]] = scene_counts[a["category_name"]] + 1 # similar logic to keyframe logic
 
+print(scene_counts)
+print(len(unique_instances))
 
 
