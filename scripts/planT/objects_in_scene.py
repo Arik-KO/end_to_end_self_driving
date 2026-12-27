@@ -32,24 +32,40 @@ for ann_token in ann_tokens:
     print(ann["category_name"], ann["size"], ann["translation"])
 
 
-#  this time walk through the whole scene 
-sample_token = scene["first_sample_token"]
-frame_count = 0
-object_counts = []
+# taking all mini scenes
+scenes_mini = [i for i in range(10)]
+objects_in_scene = {}
 
 
-while sample_token != "":
-    sample = nusc.get("sample", sample_token)
+for scene_index in scenes_mini:
+    name = f"{scene_index}th-indexed_mini-scene"
+    scene = nusc.scene[scene_index]
+    sample_token = scene["first_sample_token"]
+    frame_counts = 0
+    frame_obj_log = {}
 
-    object_count = len(sample["anns"])
-    object_counts.append(object_count)
-    print("frame:", frame_count, "objects:" , object_count)
+    while sample_token != "":
+        sample = nusc.get("sample", sample_token)
+        object_count = len(sample["anns"])
+        
+        frame_obj_log[f"{frame_counts}th_frame_has_total_objects"] = object_count
+        frame_counts += 1
+        sample_token = sample["next"]
+    objects_in_scene[name] = frame_obj_log
 
-    frame_count += 1
-    sample_token = sample["next"]
+print()
+#print(objects_in_scene.keys())
+
+#count total frame and max objects in any frame
+total_frame = 0
+max_obj = 0
+
+for key in objects_in_scene.keys():
+    total_frame += len(objects_in_scene[key].keys())
+    for _, obj in objects_in_scene[key].items():
+        if max_obj < obj:
+            max_obj = obj
+print(total_frame)
+print(max_obj)
 
 
-print("frame_counted:", frame_count)
-print("frames in scene record:", scene["nbr_samples"])
-print("fewest object in one frame:", min(object_counts))
-print("most objects in one frame:", max(object_counts))
